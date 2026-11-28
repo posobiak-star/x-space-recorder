@@ -2,18 +2,19 @@ X Space Recorder 2.0.0
 ======================
 
 1. ZIPを右クリックして「すべて展開」します。
-2. 展開したフォルダの「X Space Recorder.exe」を起動します。
+2. 展開したフォルダの「X Space Recorder.exe」をダブルクリックして起動します。
 3. 初回は画面の「FFmpegを導入」を押します。
 4. X SpaceのURLを貼り、「録音開始」を押します。
 
 フォルダの中身
 --------------
-X Space Recorder.exe     アプリ本体
-yt-dlp.exe               Space情報の取得に使います
-ytdlp_plugins            新しい形式（14文字）のSpace IDを読むための追加部品
-x-space-recorder-cli.exe コマンドラインで録音したい人向け（通常は使いません）
+X Space Recorder.exe  アプリ本体。これを起動します
+使い方.txt            このファイルです
+resources             アプリが使う部品とライセンス表記です。消さないでください
 
 アプリ本体だけを別の場所へ移すと動きません。フォルダごと移動してください。
+デスクトップから起動したいときは、「X Space Recorder.exe」を右クリックして
+「ショートカットの作成」を選び、できたショートカットをデスクトップへ置きます。
 画面の表示にはWindows標準のMicrosoft Edge WebView2を使います。Windows 11には
 最初から入っています。古いWindows 10で起動しない場合は、Microsoft公式の
 WebView2ランタイムを入れてください。
@@ -28,6 +29,8 @@ WebView2ランタイムを入れてください。
   正しく表示します。
 ・「最近の録音」から、再生・フォルダで表示・名前の変更・ごみ箱への移動が
   できます。
+・ライセンス表記は resources フォルダの LICENSE と THIRD_PARTY_NOTICES.md に
+  あります。
 
 保存先
 ------

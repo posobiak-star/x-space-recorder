@@ -13,7 +13,7 @@ X SpaceのURLを貼るだけで音声を保存できるWindowsアプリです。
 4. 初回だけ、画面の **FFmpegを導入** を押します。
 5. SpaceのURLを貼り、**録音開始**を押します。
 
-フォルダには `yt-dlp.exe` と `ytdlp_plugins` も入っています。アプリはこれらを隣から読み込むため、**フォルダごと**移動してください。
+フォルダには、アプリ本体と `使い方.txt` のほかに `resources` フォルダがあります。アプリが使う `yt-dlp.exe` と `ytdlp_plugins`、ライセンス表記が入っているので、消さずに**フォルダごと**移動してください。
 
 画面の表示にはWindows標準のMicrosoft Edge WebView2を使います。Windows 11には最初から入っています。古いWindows 10で起動しない場合は、Microsoft公式のWebView2ランタイムを入れてください。
 
@@ -83,10 +83,11 @@ Chrome・Edge・Braveは、WindowsのCookie暗号化仕様によってログイ�
 
 ## コマンドラインで録音する
 
-配布フォルダの `x-space-recorder-cli.exe` でも録音できます。補完の仕組みはアプリと同じです。
+ソースからビルドすると、画面のないコマンドライン版も使えます（配布ZIPには含めていません）。補完の仕組みはアプリと同じです。
 
 ```powershell
-.\x-space-recorder-cli.exe "https://x.com/i/spaces/SPACE_ID" -o "D:\Space録音"
+cd rust
+cargo run --release -p x-space-recorder -- "https://x.com/i/spaces/SPACE_ID" -o "D:\Space録音"
 ```
 
 `--format mp3`、`--browser firefox` も指定できます。`Ctrl+C` で停止して取得済み分を保存し、もう一度 `Ctrl+C` で即終了します。

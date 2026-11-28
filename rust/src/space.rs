@@ -78,17 +78,25 @@ pub fn find_ffmpeg() -> Option<PathBuf> {
     matches.pop()
 }
 
-/// Looks next to this program first, then in the folders a source checkout uses.
+/// The folder beside the app that holds its helpers, so the download shows little more than the app itself.
+pub const RESOURCES_DIR: &str = "resources";
+
+/// Looks beside this program and in its resources folder, then in the folders a source checkout uses.
 fn locate(explicit: Option<PathBuf>, name: &str) -> Option<PathBuf> {
     if explicit.is_some() {
         return explicit;
     }
     let exe_dir = std::env::current_exe().ok()?.parent()?.to_path_buf();
     let checkout = exe_dir.ancestors().find(|dir| dir.join("ytdlp_plugins").is_dir() && dir.join(".tools").is_dir());
-    [Some(exe_dir.join(name)), checkout.map(|dir| dir.join(".tools").join(name)), checkout.map(|dir| dir.join(name))]
-        .into_iter()
-        .flatten()
-        .find(|path| path.exists())
+    [
+        Some(exe_dir.join(RESOURCES_DIR).join(name)),
+        Some(exe_dir.join(name)),
+        checkout.map(|dir| dir.join(".tools").join(name)),
+        checkout.map(|dir| dir.join(name)),
+    ]
+    .into_iter()
+    .flatten()
+    .find(|path| path.exists())
 }
 
 /// The yt-dlp command line with the full-ID plugin when it is found, and whether it was.

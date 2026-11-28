@@ -26,7 +26,7 @@ try {
     if (-not $SkipTests) {
         Invoke-Checked 'テスト' { cargo test --workspace --release }
     }
-    Invoke-Checked 'ビルド' { cargo build --release -p x-space-recorder-app -p x-space-recorder }
+    Invoke-Checked 'ビルド' { cargo build --release -p x-space-recorder-app }
 } finally {
     Pop-Location
 }
@@ -49,18 +49,19 @@ if (-not $expected -or $expected -ne $actual) {
 $YtDlpVersion = & (Join-Path $Download 'yt-dlp.exe') --version
 Write-Host "yt-dlp $YtDlpVersion（SHA-256 一致）"
 
-# The package: one folder, kept together, so the app finds yt-dlp and the plugin beside it.
+# The package shows only the app and its guide; everything the app needs sits in resources\.
 if (Test-Path $Package) { Remove-Item -Recurse -Force $Package }
-New-Item -ItemType Directory -Force $Package | Out-Null
+$Resources = Join-Path $Package 'resources'
+New-Item -ItemType Directory -Force $Resources | Out-Null
 Copy-Item (Join-Path $RustDir 'target\release\x-space-recorder-app.exe') (Join-Path $Package 'X Space Recorder.exe')
-Copy-Item (Join-Path $RustDir 'target\release\x-space-recorder.exe') (Join-Path $Package 'x-space-recorder-cli.exe')
-Copy-Item (Join-Path $Download 'yt-dlp.exe') $Package
-Copy-Item -Recurse (Join-Path $Root 'ytdlp_plugins') (Join-Path $Package 'ytdlp_plugins')
-Get-ChildItem (Join-Path $Package 'ytdlp_plugins') -Recurse -Directory -Filter '__pycache__' | Remove-Item -Recurse -Force
-foreach ($file in 'README.md', 'LICENSE', 'SECURITY.md', 'THIRD_PARTY_NOTICES.md', '配布版の使い方.txt') {
-    Copy-Item (Join-Path $Root $file) $Package
+Copy-Item (Join-Path $Root '配布版の使い方.txt') (Join-Path $Package '使い方.txt')
+Copy-Item (Join-Path $Download 'yt-dlp.exe') $Resources
+Copy-Item -Recurse (Join-Path $Root 'ytdlp_plugins') (Join-Path $Resources 'ytdlp_plugins')
+Get-ChildItem (Join-Path $Resources 'ytdlp_plugins') -Recurse -Directory -Filter '__pycache__' | Remove-Item -Recurse -Force
+foreach ($file in 'LICENSE', 'THIRD_PARTY_NOTICES.md') {
+    Copy-Item (Join-Path $Root $file) $Resources
 }
-Set-Content -Encoding ascii -Path (Join-Path $Package 'yt-dlp-version.txt') -Value "yt-dlp $YtDlpVersion`r`nSHA-256 $actual"
+Set-Content -Encoding ascii -Path (Join-Path $Resources 'yt-dlp-version.txt') -Value "yt-dlp $YtDlpVersion`r`nSHA-256 $actual"
 
 $Zip = Join-Path $ReleaseDir "$Name.zip"
 Compress-Archive -Path (Join-Path $Package '*') -DestinationPath $Zip -CompressionLevel Optimal -Force
