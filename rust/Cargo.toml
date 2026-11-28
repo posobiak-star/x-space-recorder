@@ -1,6 +1,6 @@
 [package]
 name = "x-space-recorder"
-version = "1.3.1"
+version = "2.0.0"
 edition = "2021"
 description = "Archive X Space audio from its start, repairing gaps until the Space ends."
 license = "MIT"

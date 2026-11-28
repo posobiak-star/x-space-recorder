@@ -6,7 +6,11 @@ on:
       tag:
         description: Draft release tag to upload assets to
         required: true
-        default: v1.3.1
+        default: v2.0.0
+      ytdlp_tag:
+        description: yt-dlp nightly tag to bundle (latest for the newest)
+        required: true
+        default: latest
 
 permissions:
   contents: write
@@ -17,61 +21,20 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - uses: actions/setup-python@v6
+      - uses: Swatinem/rust-cache@v2
         with:
-          python-version: "3.12"
+          workspaces: rust
 
-      - name: Run tests
+      - name: Check version
         shell: pwsh
         run: |
-          $version = python -c "import gui; print(gui.APP_VERSION)"
-          if ("v$version" -ne "${{ inputs.tag }}") { throw "App version and release tag do not match" }
-          $env:PYTHONPATH = "."
-          python -m unittest discover -s tests -v
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -m py_compile gui.py archive.py preferences.py recorder.py
+          $version = (Select-String -Path rust/app/Cargo.toml -Pattern '^version = "(.+)"').Matches[0].Groups[1].Value
+          if ("v$version" -ne "${{ inputs.tag }}") { throw "App version v$version and release tag ${{ inputs.tag }} do not match" }
 
-      - name: Build application
+      # Tests, the build, the checked yt-dlp download and the ZIP all live in one script.
+      - name: Build release
         shell: pwsh
-        run: |
-          python -m pip install --upgrade pyinstaller
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          New-Item -ItemType Directory -Force -Path .tools | Out-Null
-          Invoke-WebRequest `
-            -Uri "https://github.com/yt-dlp/yt-dlp-nightly-builds/releases/latest/download/yt-dlp.exe" `
-            -OutFile ".tools/yt-dlp.exe"
-          python -m PyInstaller `
-            --noconfirm `
-            --clean `
-            --onefile `
-            --windowed `
-            --name "X Space Recorder" `
-            --add-binary ".tools/yt-dlp.exe;." `
-            --add-data "ytdlp_plugins;ytdlp_plugins" `
-            gui.py
-
-      - name: Package ZIP
-        shell: pwsh
-        run: |
-          $version = "${{ inputs.tag }}" -replace "^v", ""
-          $baseName = "X-Space-Recorder-$version-Windows"
-          $package = "release/$baseName"
-          New-Item -ItemType Directory -Force -Path $package | Out-Null
-          Copy-Item "dist/X Space Recorder.exe" $package
-          Copy-Item "配布版の使い方.txt" $package
-          Copy-Item README.md, LICENSE, SECURITY.md, THIRD_PARTY_NOTICES.md $package
-          Compress-Archive `
-            -Path "$package/*" `
-            -DestinationPath "release/$baseName.zip" `
-            -CompressionLevel Optimal `
-            -Force
-          $hash = Get-FileHash `
-            -Algorithm SHA256 `
-            -Path "release/$baseName.zip"
-          Set-Content `
-            -Path "release/$baseName.zip.sha256.txt" `
-            -Value "$($hash.Hash)  $baseName.zip" `
-            -Encoding ascii
+        run: ./rust/build-release.ps1 -YtDlpTag "${{ inputs.ytdlp_tag }}"
 
       - name: Upload workflow artifact
         uses: actions/upload-artifact@v6

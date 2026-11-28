@@ -1,6 +1,6 @@
 [package]
 name = "x-space-recorder-app"
-version = "1.3.1"
+version = "2.0.0"
 edition = "2021"
 description = "Desktop app for X Space Recorder."
 license = "MIT"
