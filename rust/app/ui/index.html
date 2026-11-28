@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ja" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>X Space Recorder</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand-icon" src="icon.png" alt="">
+      <h1>X Space Recorder</h1>
+      <span class="version" id="version"></span>
+    </div>
+    <div class="topbar-actions">
+      <button class="ghost icon-text" id="theme-toggle" type="button"></button>
+      <button class="ghost" id="help" type="button">使い方</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="banners"></div>
+
+    <section class="card hero">
+      <label class="field-label" for="url">X SpaceのURL</label>
+      <div class="url-row">
+        <input id="url" type="text" inputmode="url" placeholder="https://x.com/i/spaces/…" autocomplete="off" spellcheck="false">
+        <button class="secondary" id="paste" type="button">貼り付け</button>
+      </div>
+      <p class="hint" id="url-hint" role="status"></p>
+
+      <div class="action-row">
+        <button class="primary big" id="record" type="button"><span class="rec-dot"></span>録音開始</button>
+        <button class="dark big" id="stop" type="button" hidden><span class="stop-square"></span>停止して保存</button>
+        <div class="chips" id="chips"></div>
+        <button class="ghost icon-text settings-toggle" id="settings-toggle" type="button"></button>
+      </div>
+
+      <div class="settings" id="settings" hidden>
+        <div class="setting">
+          <span class="setting-label">保存形式</span>
+          <div class="setting-body">
+            <div class="segmented" id="format-options" role="radiogroup" aria-label="保存形式"></div>
+            <p class="setting-help" id="format-help"></p>
+          </div>
+        </div>
+        <div class="setting">
+          <span class="setting-label">Xへのログイン</span>
+          <div class="setting-body">
+            <div class="segmented" id="login-options" role="radiogroup" aria-label="Xへのログイン"></div>
+            <p class="setting-help" id="login-help"></p>
+          </div>
+        </div>
+        <div class="setting">
+          <span class="setting-label">保存先</span>
+          <div class="setting-body">
+            <div class="folder-row">
+              <span class="folder-path" id="folder-path"></span>
+              <button class="secondary" id="folder-change" type="button">変更…</button>
+              <button class="secondary" id="folder-open" type="button">開く</button>
+            </div>
+          </div>
+        </div>
+        <p class="setting-note" id="settings-note" hidden>録音中は設定を変更できません。</p>
+      </div>
+    </section>
+
+    <section class="card status" id="status-card" hidden>
+      <div class="status-head">
+        <span class="status-icon" id="status-icon"></span>
+        <h2 id="status-headline"></h2>
+        <span class="elapsed" id="status-elapsed"></span>
+      </div>
+      <p class="space-title" id="status-title" dir="auto"></p>
+      <ol class="stepper" id="stepper"></ol>
+      <div class="bar" id="bar"><div class="bar-fill" id="bar-fill"></div></div>
+      <div class="metrics">
+        <div class="metric"><span class="metric-label">音声の長さ</span><span class="metric-value" id="m-audio"></span><span class="metric-sub"></span></div>
+        <div class="metric"><span class="metric-label">データ量</span><span class="metric-value" id="m-size"></span><span class="metric-sub"></span></div>
+        <div class="metric"><span class="metric-label">チャンク</span><span class="metric-value" id="m-chunks"></span><span class="metric-sub" id="m-chunks-sub"></span></div>
+        <div class="metric" id="m-gaps-box"><span class="metric-label">抜け</span><span class="metric-value" id="m-gaps"></span><span class="metric-sub" id="m-gaps-sub"></span></div>
+      </div>
+      <p class="status-detail" id="status-detail"></p>
+      <div class="result" id="result" hidden></div>
+    </section>
+
+    <section class="card tips" id="tips-card">
+      <h3>使い方</h3>
+      <ol class="tip-list">
+        <li>SpaceのURLを貼り付けます（Ctrl+V か「貼り付け」）。</li>
+        <li>「録音開始」を押します。進行中なら開始時点までさかのぼって取得します。</li>
+        <li>Spaceが終わると、最後の補完をしてから自動で保存します。途中で止めるときは「停止して保存」。</li>
+      </ol>
+      <p class="fineprint">録音・保存する権限があるSpaceでのみ使用してください。</p>
+    </section>
+
+    <section class="card recent">
+      <div class="card-head">
+        <h3>最近の録音</h3>
+        <div class="card-actions">
+          <button class="ghost small" id="recent-refresh" type="button">更新</button>
+          <button class="ghost small" id="recent-open" type="button">フォルダを開く</button>
+        </div>
+      </div>
+      <ul class="recent-list" id="recent-list"></ul>
+    </section>
+
+    <section class="card log">
+      <div class="card-head">
+        <button class="log-toggle" id="log-toggle" type="button"></button>
+        <div class="card-actions">
+          <button class="ghost small" id="log-copy" type="button">コピー</button>
+        </div>
+      </div>
+      <div class="log-body" id="log-body" hidden></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="tool-status" id="tool-status"></div>
+    <span class="fineprint">録音・保存する権限があるSpaceでのみ使用してください</span>
+  </footer>
+
+  <div class="toast-area" id="toasts" aria-live="polite"></div>
+  <div class="modal-root" id="modal-root"></div>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -19,3 +19,6 @@ cookies.txt
 cookies*.txt
 .env
 .env.*
+rust/target/
+rust/target-*/
+rust/app/gen/
